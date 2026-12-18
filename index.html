@@ -122,13 +122,8 @@ footer p{margin-top:12px;font-size:11px;letter-spacing:.3em}
 </div>
 <p class="desc"><span class="ib">最初のコレクションは、</span><span class="ib">これから贈るものと思い出を、</span><span class="ib">すべて受け止める場所。</span></p>
 <div class="arrival">
-<div class="label en">ARRIVING</div>
+<div class="label en" id="lbl">ARRIVING</div>
 <div class="date en" id="date">Coming soon</div>
-<div class="cd en" id="cd" hidden>
-<div><b id="d">0</b><small>DAYS</small></div>
-<div><b id="h">0</b><small>HOURS</small></div>
-<div><b id="m">0</b><small>MIN</small></div>
-</div>
 </div>
 </div>
 </section>
@@ -146,29 +141,22 @@ footer p{margin-top:12px;font-size:11px;letter-spacing:.3em}
 </footer>
 <script>
 const CONFIG = {
-arrival: null,
+tonight: "2026-12-19",
 delivered: false,
 established: "2026.12.19"
 };
 document.getElementById("est").textContent = "EST. " + CONFIG.established;
+const $ = id => document.getElementById(id);
+const jst = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
 if (CONFIG.delivered) {
-document.getElementById("date").textContent = "Delivered";
-document.getElementById("st1").textContent = "ARCHIVED";
-} else if (CONFIG.arrival) {
-const target = new Date(CONFIG.arrival);
-const p = n => String(n).padStart(2, "0");
-document.getElementById("date").textContent =
-target.getFullYear() + "." + p(target.getMonth() + 1) + "." + p(target.getDate());
-const cd = document.getElementById("cd");
-cd.hidden = false;
-const tick = () => {
-const ms = target - new Date();
-if (ms <= 0) { cd.hidden = true; document.getElementById("date").textContent = "Today."; return; }
-document.getElementById("d").textContent = Math.floor(ms / 864e5);
-document.getElementById("h").textContent = Math.floor(ms / 36e5) % 24;
-document.getElementById("m").textContent = Math.floor(ms / 6e4) % 60;
-};
-tick(); setInterval(tick, 30000);
+$("lbl").textContent = "ARRIVED";
+$("date").textContent = "Welcome home.";
+$("st1").textContent = "ARCHIVED";
+} else if (CONFIG.tonight && jst >= CONFIG.tonight) {
+$("date").textContent = "Tonight.";
+$("st1").textContent = "ON ITS WAY";
+} else if (CONFIG.tonight) {
+$("date").textContent = CONFIG.tonight.replace(/-/g, ".");
 }
 const io = new IntersectionObserver(es => es.forEach(e => {
 if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); }
